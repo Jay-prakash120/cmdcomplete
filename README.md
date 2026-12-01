@@ -14,7 +14,7 @@ ready to edit or run.
 ## Install
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Jay-prakash120/cmdcomplete/main/install.sh | bash
+bash -c "curl -fsSL https://raw.githubusercontent.com/Jay-prakash120/cmdcomplete/main/install.sh | bash"
 ```
 
 Open a new terminal (or run `source ~/.bashrc`) and press Space on an empty prompt.

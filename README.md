@@ -48,7 +48,8 @@ you clear the line again with <kbd>Ctrl</kbd>+<kbd>U</kbd>.
 
 Entries are numbered so a buggy command is easy to spot in the list. The number
 is never part of the inserted command — fzf prints only the text after the tab.
-While the picker is open you can also type a number to jump to that entry.
+While the picker is open, typing a number filters the list down to entries whose
+number contains it, which is a quick way to reach one you know.
 
 ## Editing the list
 

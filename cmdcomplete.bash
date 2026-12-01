@@ -53,6 +53,9 @@ __cmdcomplete_space() {
 # Keeping it defined as a no-op means that stale reference can never error.
 __cmdcomplete_rearm() { :; }
 
-bind -x '" ": __cmdcomplete_space'
+# Only interactive shells have a line editor to bind to.
+if [[ $- == *i* ]]; then
+    bind -x '" ": __cmdcomplete_space'
+fi
 
 # If Space ever stops working, restore it with:  bind '" ": self-insert'

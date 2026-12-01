@@ -1,0 +1,11 @@
+git commit -m 
+git status -sb
+git fetch --all --prune
+git pull --rebase
+git add 
+git push
+git diff 
+git restore 
+fzf --preview "bat --color=always {}"
+ping 8.8.8.8
+python -m http.server 8000

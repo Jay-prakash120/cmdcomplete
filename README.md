@@ -1,0 +1,116 @@
+# cmdcomplete
+
+Pick a saved command with [fzf](https://github.com/junegunn/fzf) from an empty prompt.
+
+Press <kbd>Space</kbd> on an empty line and a searchable list of the commands you
+actually use opens. Pick one, press <kbd>Enter</kbd>, and it lands on your prompt
+ready to edit or run.
+
+## Requirements
+
+- bash 4 or newer (macOS ships 3.2 — `brew install bash`)
+- [fzf](https://github.com/junegunn/fzf#installation)
+
+## Install
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Jay-prakash120/cmdcomplete/main/install.sh | bash
+```
+
+Open a new terminal (or run `source ~/.bashrc`) and press Space on an empty prompt.
+
+Prefer to read the code before running it? Clone and run the same installer:
+
+```bash
+git clone https://github.com/Jay-prakash120/cmdcomplete
+cd cmdcomplete
+./install.sh
+```
+
+The installer copies `cmdcomplete.bash` and a starter list into `~/.cmdcomplete/`
+and adds a marked block to `~/.bashrc`. Re-running it upgrades the script in
+place and never touches your `command_list.txt`.
+
+## Use
+
+| Key | What happens |
+| --- | --- |
+| <kbd>Space</kbd> on an empty prompt | opens the picker |
+| <kbd>Enter</kbd> | inserts the picked command |
+| <kbd>Esc</kbd> | closes the picker, the line stays empty |
+| <kbd>Space</kbd> anywhere else | a normal space |
+
+The trigger only fires on an empty line, so it can never interrupt something you
+are typing. After a pick the line is not empty, so the picker stays quiet until
+you clear the line again with <kbd>Ctrl</kbd>+<kbd>U</kbd>.
+
+### Why the numbers?
+
+Entries are numbered so a buggy command is easy to spot in the list. The number
+is never part of the inserted command — fzf prints only the text after the tab.
+While the picker is open you can also type a number to jump to that entry.
+
+## Editing the list
+
+```bash
+$EDITOR ~/.cmdcomplete/command_list.txt
+```
+
+One command per line. A **trailing space is meaningful**: `git commit -m ` with
+the space leaves the cursor ready to type the message.
+
+Point it somewhere else with `$CMDLIST`:
+
+```bash
+export CMDLIST=~/notes/commands.txt
+```
+
+## Uninstall
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Jay-prakash120/cmdcomplete/main/uninstall.sh | bash
+```
+
+Your `command_list.txt` is kept. Add `--purge` to remove `~/.cmdcomplete/` too:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Jay-prakash120/cmdcomplete/main/uninstall.sh | bash -s -- --purge
+```
+
+From a clone, just run `./uninstall.sh [--purge]`.
+
+## How it works
+
+`cmdcomplete.bash` binds the Space key with `bind -x` and edits the readline
+buffer through `READLINE_LINE` / `READLINE_POINT`, which is why a picked command
+lands on the prompt instead of being printed to the screen. The picker itself is
+one pipeline:
+
+```bash
+tr -d '\r' < "$list" | cat -n | fzf --delimiter='\t' --accept-nth=2
+```
+
+`tr -d '\r'` keeps CRLF lists safe, `cat -n` adds the numbers, and `--accept-nth=2`
+drops them again on the way out.
+
+## Tests
+
+```bash
+bash tests/smoke.sh      # syntax checks + the real fzf pipeline
+bash tests/install-test.sh   # install, upgrade, uninstall in a temp HOME
+```
+
+## Roadmap
+
+- zsh and PowerShell widgets over the same fzf pipeline
+- one-line installer for PowerShell
+- docs site and a demo recording
+
+## Credits
+
+Built on [fzf](https://github.com/junegunn/fzf) by Junegunn Choi. The picker is a
+thin bash wrapper around it.
+
+## License
+
+MIT

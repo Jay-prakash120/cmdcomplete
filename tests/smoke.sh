@@ -12,6 +12,10 @@ for f in cmdcomplete.bash install.sh uninstall.sh tests/smoke.sh tests/install-t
     bash -n "$f" || { echo "smoke: FAIL syntax in $f"; exit 1; }
 done
 
+# Sourcing must define the helper without a line editor present.
+( . ./cmdcomplete.bash; declare -f cmdcomplete-edit >/dev/null ) \
+    || { echo "smoke: FAIL cmdcomplete-edit is not defined"; exit 1; }
+
 tmp="$(mktemp)"
 trap 'rm -f "$tmp"' EXIT
 

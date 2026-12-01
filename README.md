@@ -54,6 +54,12 @@ number contains it, which is a quick way to reach one you know.
 ## Editing the list
 
 ```bash
+cmdcomplete-edit          # opens the list in $VISUAL / $EDITOR
+```
+
+or just edit the file directly:
+
+```bash
 $EDITOR ~/.cmdcomplete/command_list.txt
 ```
 
@@ -65,6 +71,9 @@ Point it somewhere else with `$CMDLIST`:
 ```bash
 export CMDLIST=~/notes/commands.txt
 ```
+
+`cmdcomplete-edit` follows `$CMDLIST`, so it always opens the list you are
+actually using.
 
 ## Uninstall
 

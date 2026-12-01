@@ -34,6 +34,13 @@ __cmdcomplete_pick() {
         | fzf --delimiter='\t' --accept-nth=2
 }
 
+# Open the command list in your editor:  cmdcomplete-edit
+# Uses $VISUAL, then $EDITOR, then vi. Left unquoted so values like "code -w" work.
+cmdcomplete-edit() {
+    local ed="${VISUAL:-${EDITOR:-vi}}"
+    $ed "$__CMDCOMPLETE_LIST"
+}
+
 # The Space key. This is the whole feature.
 __cmdcomplete_space() {
     if [ -n "$READLINE_LINE" ]; then

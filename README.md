@@ -9,13 +9,19 @@ ready to edit or run.
 ## Requirements
 
 - bash 4 or newer (macOS ships 3.2 — `brew install bash`)
-- [fzf](https://github.com/junegunn/fzf#installation)
+- [fzf](https://github.com/junegunn/fzf#installation) — the installer
+  auto-installs it with your package manager (`apt-get`, `dnf`, `pacman`,
+  `apk`, `brew`, …) when it's missing; add `--skip-fzf-install` to opt out
 
 ## Install
 
 ```bash
-bash -c "curl -fsSL https://raw.githubusercontent.com/Jay-prakash120/cmdcomplete/main/install.sh | bash"
+bash -c "curl -fsSL https://raw.githubusercontent.com/Jay-prakash120/cmdcomplete/main/install.sh | bash -s -- -y"
 ```
+
+That trailing `-y` is lazy mode: every `[Y/n]` prompt is skipped — the
+install confirmation, the fzf auto-install question, and the new-shell
+offer. Drop `-y` if you want the interactive prompts instead.
 
 Open a new terminal (or run `source ~/.bashrc`) and press Space on an empty prompt.
 
@@ -30,6 +36,16 @@ cd cmdcomplete
 The installer copies `cmdcomplete.bash` and a starter list into `~/.cmdcomplete/`
 and adds a marked block to `~/.bashrc`. Re-running it upgrades the script in
 place and never touches your `command_list.txt`.
+
+Run in a terminal (including WSL), the installer is interactive: it shows
+progress as a percentage (`[ 10%]` … `[100%]`, including the download meter
+for each file fetched), asks before installing, and
+finishes with a quick tip to use it instantly — `source ~/.bashrc`, then press
+Space on an empty prompt (`cmdcomplete-edit` opens your list). It also offers
+to launch a new shell that is ready to use right away. Answering with the
+`curl … | bash` form works too: prompts are read from the terminal, not from
+the piped script. For scripts/CI, `./install.sh --yes` runs unattended with
+the defaults and asks nothing.
 
 ## Use
 

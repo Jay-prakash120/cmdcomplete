@@ -55,3 +55,7 @@ if [ "$purge" -eq 1 ]; then
 else
     printf 'kept %s (use --purge to delete it too)\n' "$HOME_DIR/command_list.txt"
 fi
+
+printf '\nNote: terminals that are already open still have cmdcomplete loaded.\n'
+printf 'Open a new terminal, or run this in the old one to unbind Space now:\n'
+printf "  bind '\" \": self-insert'\n"

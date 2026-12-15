@@ -105,6 +105,10 @@ curl -fsSL https://raw.githubusercontent.com/Jay-prakash120/cmdcomplete/main/uni
 
 From a clone, just run `./uninstall.sh [--purge]`.
 
+Terminals that are already open keep the Space binding in memory, so open a
+new terminal — or run `bind '" ": self-insert'` in the old one. (Even without
+that, Space falls back to a literal space once the script file is gone.)
+
 ## How it works
 
 `cmdcomplete.bash` binds the Space key with `bind -x` and edits the readline

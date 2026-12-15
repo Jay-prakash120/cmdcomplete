@@ -16,6 +16,13 @@
 
 __CMDCOMPLETE_LIST="${CMDLIST:-$HOME/.cmdcomplete/command_list.txt}"
 
+# Remember our own (absolute) path, so a shell that loaded us can tell when
+# the uninstaller has deleted the file underneath it.
+__CMDCOMPLETE_SCRIPT=""
+if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "${BASH_SOURCE[0]}" ]; then
+    __CMDCOMPLETE_SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
+fi
+
 # Insert a literal space at the cursor. Used whenever the trigger does not apply.
 __cmdcomplete_space_literal() {
     READLINE_LINE="${READLINE_LINE:0:$READLINE_POINT} ${READLINE_LINE:$READLINE_POINT}"
@@ -44,6 +51,13 @@ cmdcomplete-edit() {
 # The Space key. This is the whole feature.
 __cmdcomplete_space() {
     if [ -n "$READLINE_LINE" ]; then
+        __cmdcomplete_space_literal
+        return
+    fi
+
+    # Uninstalled while this shell stayed open: our binding and functions
+    # outlive the uninstaller process, so go back to a literal space.
+    if [ -n "${__CMDCOMPLETE_SCRIPT:-}" ] && [ ! -f "$__CMDCOMPLETE_SCRIPT" ]; then
         __cmdcomplete_space_literal
         return
     fi

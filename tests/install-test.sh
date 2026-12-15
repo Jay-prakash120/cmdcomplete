@@ -136,7 +136,27 @@ count="$(grep -c '>>> cmdcomplete >>>' "$tmp/.bashrc")"
 [ "$count" -eq 1 ] || fail "bashrc block duplicated ($count copies)"
 grep -qx 'my own command' "$tmp/.cmdcomplete/command_list.txt" || fail "list was overwritten"
 
-# Uninstall keeps the list, --purge removes it.
+# Already-open shell: once uninstall deletes the script file, Space in that
+# same shell must go back to a literal space instead of opening the picker.
+tmp2="$(mktemp -d)"
+cp ./cmdcomplete.bash "$tmp2/cmdcomplete.bash"
+out="$(
+    CMDLIST="$tmp2/no-such-list.txt"
+    export CMDLIST
+    . "$tmp2/cmdcomplete.bash"
+    rm -f "$tmp2/cmdcomplete.bash"
+    READLINE_LINE=""; READLINE_POINT=0
+    __cmdcomplete_space
+    printf '%s' "$READLINE_LINE"
+)"
+[ "$out" = " " ] || fail "Space still triggers after script deleted in open shell (got [$out])"
+rm -rf "$tmp2"
+
+# Uninstall keeps the list, --purge removes it, and warns that shells which
+# are already open still hold the binding until restarted or unbound.
+HOME="$tmp" CMDCOMPLETE_BASHRC="$tmp/.bashrc" bash ./uninstall.sh >"$tmp/uninstall-out.txt"
+grep -q 'new terminal' "$tmp/uninstall-out.txt" || fail "uninstall does not mention opening a new terminal"
+grep -q 'self-insert' "$tmp/uninstall-out.txt" || fail "uninstall does not show how to unbind Space in the current shell"
 run_uninstall
 if grep -q 'cmdcomplete' "$tmp/.bashrc"; then fail "block still in bashrc"; fi
 [ -f "$tmp/.cmdcomplete/command_list.txt" ] || fail "list deleted without --purge"

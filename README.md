@@ -63,7 +63,7 @@ you clear the line again with <kbd>Ctrl</kbd>+<kbd>U</kbd>.
 ### Why the numbers?
 
 Entries are numbered so a buggy command is easy to spot in the list. The number
-is never part of the inserted command — fzf prints only the text after the tab.
+is never part of the inserted command — only the text after the tab is inserted.
 While the picker is open, typing a number filters the list down to entries whose
 number contains it, which is a quick way to reach one you know.
 
@@ -117,11 +117,14 @@ lands on the prompt instead of being printed to the screen. The picker itself is
 one pipeline:
 
 ```bash
-tr -d '\r' < "$list" | cat -n | fzf --delimiter='\t' --accept-nth=2
+pick=$(tr -d '\r' < "$list" | cat -n | fzf --delimiter='\t')
+clean=${pick#*$'\t'}   # drop the number prefix; the command is what remains
 ```
 
-`tr -d '\r'` keeps CRLF lists safe, `cat -n` adds the numbers, and `--accept-nth=2`
-drops them again on the way out.
+`tr -d '\r'` keeps CRLF lists safe, `cat -n` adds the numbers, and the shell
+strips the number-and-tab prefix from fzf's output. Stripping it in shell —
+rather than with fzf's `--accept-nth` flag — keeps the picker working on
+older fzf builds (such as Ubuntu's apt `fzf` 0.44) that reject that flag.
 
 ## Tests
 

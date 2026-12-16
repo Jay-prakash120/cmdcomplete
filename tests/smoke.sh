@@ -20,14 +20,16 @@ tmp="$(mktemp)"
 trap 'rm -f "$tmp"' EXIT
 
 printf 'git commit -m \ngit status -sb\ngit push\n' > "$tmp"
-out="$(tr -d '\r' < "$tmp" | cat -n | fzf --filter='status' --delimiter='\t' --accept-nth=2)"
+out="$(tr -d '\r' < "$tmp" | cat -n | fzf --filter='status' --delimiter='\t')"
+out="${out#*$'\t'}"
 if [ "$out" != "git status -sb" ]; then
     echo "smoke: FAIL pipeline returned [$out]"
     exit 1
 fi
 
 printf 'git status -sb\r\n' > "$tmp"
-out="$(tr -d '\r' < "$tmp" | cat -n | fzf --filter='status' --delimiter='\t' --accept-nth=2)"
+out="$(tr -d '\r' < "$tmp" | cat -n | fzf --filter='status' --delimiter='\t')"
+out="${out#*$'\t'}"
 if [ "$out" != "git status -sb" ]; then
     echo "smoke: FAIL CRLF leaked into [$out]"
     exit 1

@@ -98,14 +98,31 @@ fzf_path="$(command -v fzf || true)"
 fzf_dir=""
 [ -n "$fzf_path" ] && fzf_dir="$(dirname "$fzf_path")"
 safe_path=""
-rest_path="$PATH"
-while [ -n "$rest_path" ]; do
-    case "$rest_path" in
-        *:* ) dir="${rest_path%%:*}"; rest_path="${rest_path#*:}" ;;
-        *) dir="$rest_path"; rest_path="" ;;
-    esac
-    [ "$dir" = "$fzf_dir" ] || safe_path="${safe_path:+$safe_path:}$dir"
-done
+case "$fzf_dir" in
+    /usr/bin|/bin|/usr/local/bin)
+        # fzf shares a core directory with the tools the installer needs, so
+        # symlink-farm that directory minus fzf instead of dropping it.
+        core_bin="$tmp2/corebin"
+        mkdir -p "$core_bin"
+        for src in /usr/bin/* /bin/*; do
+            [ -e "$src" ] || continue
+            name="$(basename "$src")"
+            [ "$name" = "fzf" ] && continue
+            [ -e "$core_bin/$name" ] || ln -s "$src" "$core_bin/$name" 2>/dev/null || true
+        done
+        safe_path="$core_bin"
+        ;;
+    *)
+        rest_path="$PATH"
+        while [ -n "$rest_path" ]; do
+            case "$rest_path" in
+                *:* ) dir="${rest_path%%:*}"; rest_path="${rest_path#*:}" ;;
+                *) dir="$rest_path"; rest_path="" ;;
+            esac
+            [ "$dir" = "$fzf_dir" ] || safe_path="${safe_path:+$safe_path:}$dir"
+        done
+        ;;
+esac
 bash_bin="$(command -v bash)"
 PATH="$stub:$safe_path" HOME="$tmp2" CMDCOMPLETE_BASHRC="$tmp2/.bashrc" \
     STUB_BIN="$stub" STUB_LOG="$tmp2/apt.log" \
@@ -127,6 +144,32 @@ printf 'y\nn\nn\n' | PATH="$stub:$safe_path" HOME="$tmp2" CMDCOMPLETE_BASHRC="$t
 [ -f "$tmp2/.cmdcomplete/cmdcomplete.bash" ] || fail "interactive decline of fzf still installs cmdcomplete"
 grep -q 'Install it now using apt-get' "$tmp2/out3.txt" || fail "interactive fzf prompt missing"
 if grep -q 'install -y fzf' "$tmp2/apt.log"; then fail "declining the fzf prompt still auto-installed fzf"; fi
+rm -rf "$tmp2"
+
+# Old fzf (e.g. Ubuntu apt 0.44) rejects --accept-nth: the picker must strip
+# the cat -n number itself so every fzf version works. Stub fzf mimics old.
+tmp2="$(mktemp -d)"
+stub="$tmp2/bin"
+mkdir -p "$stub"
+cat > "$stub/fzf" <<'EOS'
+#!/usr/bin/env bash
+for a in "$@"; do
+    case "$a" in
+        --accept-nth*) printf 'unknown option: %s\n' "$a" >&2; exit 2 ;;
+    esac
+done
+IFS= read -r line || true
+printf '%s\n' "$line"
+EOS
+chmod +x "$stub/fzf"
+printf 'git commit -m \ngit status -sb\n' > "$tmp2/list.txt"
+out="$(
+    PATH="$stub:$PATH"
+    CMDLIST="$tmp2/list.txt"
+    . ./cmdcomplete.bash
+    __cmdcomplete_pick
+)" || true
+[ "$out" = "git commit -m " ] || fail "picker with old fzf returned [$out] instead of the clean command"
 rm -rf "$tmp2"
 
 # Re-running upgrades without duplicating the block or clobbering the list.

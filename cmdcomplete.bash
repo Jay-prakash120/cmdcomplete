@@ -33,12 +33,16 @@ __cmdcomplete_space_literal() {
 #   tr -d '\r'   : the list may be CRLF (edited on Windows); a stray \r would
 #                  end up inside the command line and break it.
 #   cat -n       : line numbers, for spotting a buggy entry.
-#   --accept-nth : fzf prints field 2 only, so the number never reaches the line.
+# The number is stripped below, in shell, rather than via fzf's
+# --accept-nth flag: older fzf builds (e.g. Ubuntu's apt fzf 0.44) reject
+# --accept-nth as an unknown option, which would break the picker entirely.
 __cmdcomplete_pick() {
     [ -r "$__CMDCOMPLETE_LIST" ] || return 0
-    tr -d '\r' < "$__CMDCOMPLETE_LIST" \
+    local pick
+    pick=$(tr -d '\r' < "$__CMDCOMPLETE_LIST" \
         | cat -n \
-        | fzf --delimiter='\t' --accept-nth=2
+        | fzf --delimiter='\t')
+    printf '%s' "${pick#*$'\t'}"
 }
 
 # Open the command list in your editor:  cmdcomplete-edit

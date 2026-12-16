@@ -16,8 +16,12 @@ ready to edit or run.
 ## Install
 
 ```bash
-bash -c "curl -fsSL https://raw.githubusercontent.com/Jay-prakash120/cmdcomplete/main/install.sh | bash -s -- -y"
+bash -c "curl -fsSL https://raw.githubusercontent.com/Jay-prakash120/cmdcomplete/main/boot.sh | bash -s -- -y"
 ```
+
+`boot.sh` is a tiny launcher: it paints the installer TUI box immediately,
+downloads the full `install.sh` (with its download %), then runs it — so
+you're never staring at a blank screen waiting for the download to start.
 
 That trailing `-y` is lazy mode: every `[Y/n]` prompt is skipped — the
 install confirmation, the fzf auto-install question, and the new-shell

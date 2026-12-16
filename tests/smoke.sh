@@ -8,7 +8,7 @@ if ! command -v fzf >/dev/null 2>&1; then
     exit 0
 fi
 
-for f in cmdcomplete.bash install.sh uninstall.sh tests/smoke.sh tests/install-test.sh; do
+for f in boot.sh cmdcomplete.bash install.sh uninstall.sh tests/smoke.sh tests/install-test.sh; do
     bash -n "$f" || { echo "smoke: FAIL syntax in $f"; exit 1; }
 done
 

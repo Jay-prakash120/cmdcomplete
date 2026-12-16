@@ -72,6 +72,30 @@ if grep -q '\[y/N\]' "$tmp2/out.txt"; then fail "-y did not skip the new-shell p
 rm -rf "$tmp2"
 grep -q 'bash -s -- -y' README.md || fail "README does not document the lazy -y one-liner"
 
+# Lightweight boot launcher: its TUI box is the very first output, then it
+# downloads install.sh (with a % meter) and runs it, passing -y through.
+tmp2="$(mktemp -d)"
+HOME="$tmp2" CMDCOMPLETE_BASHRC="$tmp2/.bashrc" CMDCOMPLETE_RAW="$repo_url" \
+    CMDCOMPLETE_INTERACTIVE=1 CMDCOMPLETE_SKIP_FZF_INSTALL=1 \
+    bash -c 'cat ./boot.sh | bash -s -- -y' >"$tmp2/out.txt" 2>&1
+first_line="$(head -n 1 "$tmp2/out.txt")"
+case "$first_line" in *-----*) ;; *) fail "boot TUI box is not the first output (got [$first_line])" ;; esac
+grep -q '100.0%' "$tmp2/out.txt" || fail "boot download of install.sh has no % meter"
+[ -f "$tmp2/.cmdcomplete/cmdcomplete.bash" ] || fail "boot launcher did not run the installer"
+if grep -q '\[Y/n\]' "$tmp2/out.txt"; then fail "boot launcher did not pass -y through (prompt shown)"; fi
+grep -q '\[100%\]' "$tmp2/out.txt" || fail "boot-launched installer missing 100% progress"
+grep -q 'main/boot.sh' README.md || fail "README does not use the boot.sh launcher"
+rm -rf "$tmp2"
+
+# Boot failure must also not be a blank screen: TUI first, then the error.
+tmp2="$(mktemp -d)"
+HOME="$tmp2" CMDCOMPLETE_BASHRC="$tmp2/.bashrc" CMDCOMPLETE_RAW="file:///definitely-not-here-cmdcomplete" \
+    bash -c 'cat ./boot.sh | bash -s -- -y' >"$tmp2/out.txt" 2>&1 || true
+first_line="$(head -n 1 "$tmp2/out.txt")"
+case "$first_line" in *-----*) ;; *) fail "failed boot did not show TUI first (got [$first_line])" ;; esac
+grep -q 'could not download' "$tmp2/out.txt" || fail "failed boot did not explain the download failure"
+rm -rf "$tmp2"
+
 # Missing fzf is auto-installed via the detected package manager (stubbed
 # apt-get/sudo here), and CMDCOMPLETE_SKIP_FZF_INSTALL=1 opts out of that.
 # The stub PATH also drops whichever directory provides a real fzf, so the

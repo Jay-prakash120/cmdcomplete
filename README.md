@@ -27,6 +27,18 @@ That trailing `-y` is lazy mode: every `[Y/n]` prompt is skipped — the
 install confirmation, the fzf auto-install question, and the new-shell
 offer. Drop `-y` if you want the interactive prompts instead.
 
+### Windows (Command Prompt / PowerShell)
+
+```powershell
+powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/Jay-prakash120/cmdcomplete/main/install.ps1 | iex"
+```
+
+Run that from `cmd.exe` or PowerShell. It sets up the same integration in
+Git Bash (where the picker runs): downloads `cmdcomplete.bash` and a starter
+list into `%USERPROFILE%\.cmdcomplete`, adds the marked block to the Git
+Bash `~/.bashrc`, and auto-installs `fzf` via winget, scoop, or choco when
+it's missing. Then open Git Bash and press Space on an empty prompt.
+
 Open a new terminal (or run `source ~/.bashrc`) and press Space on an empty prompt.
 
 Prefer to read the code before running it? Clone and run the same installer:
@@ -137,10 +149,15 @@ bash tests/smoke.sh      # syntax checks + the real fzf pipeline
 bash tests/install-test.sh   # install, upgrade, uninstall in a temp HOME
 ```
 
+On Windows, the PowerShell installer test:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tests/install-ps-test.ps1
+```
+
 ## Roadmap
 
 - zsh and PowerShell widgets over the same fzf pipeline
-- one-line installer for PowerShell
 - docs site and a demo recording
 
 ## Credits
